@@ -8,6 +8,8 @@
 # tags ee1os-<bn> in the forks, the file list on the release and its changes page in the site
 # repo (site/changes/<bn>/, committed and deployed by hand after a look).
 set -euo pipefail
+# cron has a bare PATH; gh (download counts, releases) is in ~/.local/bin
+export PATH="/mnt/flash/home/faeton/.local/bin:$PATH"
 
 WS=/mnt/flash/scratch/grapheneos
 TREE=$WS/grapheneos-17

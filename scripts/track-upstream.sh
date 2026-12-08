@@ -23,6 +23,8 @@
 # the fork's envs-17), pre/<repo> (envs-17 before this run's rebase, the expected remote),
 # held-tag, held-bn and held/<repo> (a release waiting for the owner), skipped-tag.
 set -uo pipefail
+# cron has a bare PATH; gh (download counts, releases) is in ~/.local/bin
+export PATH="/mnt/flash/home/faeton/.local/bin:$PATH"
 
 WS=/mnt/flash/scratch/grapheneos
 TREE=$WS/grapheneos-17

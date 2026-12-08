@@ -10,6 +10,8 @@
 # State: $STATE/ready = the upstream tag, then one "<model> <build number>" per line.
 # Nothing is uploaded by build. Run it in tmux: every model is a full build.
 set -uo pipefail
+# cron has a bare PATH; gh (download counts, releases) is in ~/.local/bin
+export PATH="/mnt/flash/home/faeton/.local/bin:$PATH"
 
 WS=/mnt/flash/scratch/grapheneos
 TREE=$WS/grapheneos-17
