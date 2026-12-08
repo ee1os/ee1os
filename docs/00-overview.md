@@ -213,3 +213,16 @@ doc 04 only):
   differ everywhere. Stable releases only; testing builds are for closed tests and get nothing
   public. Reason: anyone deciding whether to trust ee1os can check what it changes and that
   everything else is GrapheneOS's, with git alone.
+- **2026-12-08: the Motorola Signature 27 (`wukong`) gets ee1os test builds from GrapheneOS's
+  first alpha or beta releases for it** (owner decision; an exception to the stable-tags rule of
+  2026-10-15, for this one model). GrapheneOS expects to support it in 2027, after a Motorola
+  firmware update. The owner has the phone now and wants ee1os on it as soon as possible. Rules
+  for these builds: a tree of their own (`wukong-17`, own state, lock and keys, fork branches
+  `wukong-17` = `envs-17` on the alpha tag), because the main tree's scripts build every model
+  with a folder in `keys/` and `repo init` to one tag would move the Pixel builds too; the same
+  `envs-17` patches, nothing device-specific in them; never to the stable update channel, the
+  changes pages or the site; closed tests only (as for every testing build). Until a lock with
+  our own key is shown to work on it, a wukong build doesn't meet *Hard requirements* (locked
+  bootloader) and stays a test build. From GrapheneOS's first stable wukong
+  release on, wukong follows stable tags like the other models. Site status since 2026-12-08:
+  "Coming 2027".
