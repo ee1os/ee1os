@@ -132,7 +132,7 @@ keymap() {
   x="$(ui | tr '>' '\n')"
   KEYS=""
   for d in 0 1 2 3 4 5 6 7 8 9 _enter; do
-    c="$(echo "$x" | grep -F "resource-id=\"com.android.systemui:id/key$d\"" | head -1 \
+    c="$(echo "$x" | grep -E "resource-id=\"com.android.systemui:id/key$d\"|text=\"${d#_}\" .*package=\"com.android.systemui\"" | head -1 \
       | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' \
       | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')"
     [ -z "$c" ] || KEYS="$KEYS$d $c"$'\n'
@@ -145,7 +145,7 @@ bouncer() {
   local i
   sh_ input keyevent KEYCODE_WAKEUP; sleep 1.5
   for i in 1 2 3 4 5; do
-    ui | grep -q 'id/key1' && keymap && return 0
+    ui | grep -qE 'id/key1"|id/pin_pad_grid"' && keymap && return 0
     sh_ input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 200; sleep 2
   done
   return 1
@@ -284,7 +284,7 @@ step_lockout_a() {
   sleep 6
   c2="$(countdown)"
   [ -n "$c1" ] && [ -n "$c2" ] && [ "$c1" != "$c2" ]; judge $? "4a.2 countdown ticks" "$c1 -> ${c2:-none}"
-  [ "$(cur)" = 0 ] && ui | grep -q 'id/key1'; judge $? "4a.3 pad still up, user 0"
+  [ "$(cur)" = 0 ] && ui | grep -qE 'id/key1"|id/pin_pad_grid"'; judge $? "4a.3 pad still up, user 0"
   for i in $(seq 30); do countdown > /dev/null || break; sleep 5; done
   enter "$A_PIN"; opened 0 "4a.4 A opens after the lockout"
   LOCKOUT_A=1

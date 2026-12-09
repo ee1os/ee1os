@@ -54,11 +54,14 @@ wait_user() {
 }
 
 declare -A K
+# the pad: key<n> views on the old lock screen, a Compose grid whose digits are only text since
+# the scene container (QPR2); enter is key_enter on both
+PAD='id/key1"|id/pin_pad_grid"'
 keymap() {  # centre of each key on the pad that is up now
   local x d
   x="$(ui | tr '>' '\n')"
   for d in 0 1 2 3 4 5 6 7 8 9 _enter; do
-    K[$d]="$(echo "$x" | grep -F "resource-id=\"com.android.systemui:id/key$d\"" | head -1 \
+    K[$d]="$(echo "$x" | grep -E "resource-id=\"com.android.systemui:id/key$d\"|text=\"${d#_}\" .*package=\"com.android.systemui\"" | head -1 \
       | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' \
       | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')"
   done
@@ -69,7 +72,7 @@ bouncer() {
   local i
   sh_ input keyevent KEYCODE_WAKEUP; sleep 1.5
   for i in 1 2 3 4 5; do
-    ui | grep -q 'id/key1' && { keymap; return; }
+    ui | grep -qE "$PAD" && { keymap; return; }
     sh_ input swipe 540 1700 540 500 200; sleep 2
   done
   fail "no PIN pad"; return 1
@@ -112,7 +115,7 @@ screen=""
 for i in 1 2 3 4 5; do screen="$(ui)"; [[ "$screen" == *"<hierarchy"* ]] && break; sleep 2; done
 pad="no PIN pad"
 [[ "$screen" == *"<hierarchy"* ]] || pad="screen not read"
-[[ "$screen" != *id/key1* ]] || pad="PIN pad showing"
+! grep -qE "$PAD" <<< "$screen" || pad="PIN pad showing"
 if wait_user 10 && [[ "$(sh_ am get-started-user-state 10)" == RUNNING_UNLOCKED ]] \
     && [[ "$pad" == "no PIN pad" ]]; then pass "B opens"
 else fail "B opens (user $(cur), $(sh_ am get-started-user-state 10), $pad)"; fi
@@ -138,10 +141,10 @@ sh_ logcat -c
 lock; bouncer
 for w in 500001 500002 500003 500004 500005; do tap_pin "$w"; done
 key_pin "$B_PIN"; tap_pin "$B_PIN"
-n="$(sh_ logcat -d | grep -c 'Verifying primary lockscreen credential for user 10')"
+n="$(sh_ logcat -d | grep -cE 'Verifying (primary )?lockscreen credential for user 10')"
 [[ "$n" == 7 ]] && pass "all 7 entries reached the service" || fail "$n of 7 entries reached the service"
 [[ "$(cur)" == 0 ]] || fail "user $(cur) after the lockout entries"
-ui | grep -q 'id/key1' && pass "pad still up" || fail "pad gone during the lockout"
+ui | grep -qE "$PAD" && pass "pad still up" || fail "pad gone during the lockout"
 countdown && pass "countdown shown" || fail "no countdown during the lockout (message: $(msg))"
 
 log "### only B in lockout: B's PIN shows B's countdown, and opens B once it ends"

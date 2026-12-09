@@ -95,7 +95,7 @@ log "### B is opened; no Users screen there"
 sh_ input keyevent KEYCODE_SLEEP; sleep 3
 sh_ input keyevent KEYCODE_WAKEUP; sleep 1.5
 for i in 1 2 3 4 5; do
-  ui | grep -q 'id/key1' && break
+  ui | grep -qE 'id/key1"|id/pin_pad_grid"' && break
   sh_ input swipe 540 1700 540 500 200; sleep 2
 done
 for d in $(echo "$B_PIN" | grep -o .); do sh_ input keyevent "KEYCODE_$d"; sleep 0.3; done

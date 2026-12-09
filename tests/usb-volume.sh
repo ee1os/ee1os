@@ -60,7 +60,7 @@ pad() {
   sh_ input keyevent KEYCODE_WAKEUP; sleep 1.5
   for i in 1 2 3 4 5; do
     sh_ "rm -f /data/local/tmp/ui.xml; uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1; \
-      cat /data/local/tmp/ui.xml" | grep -q 'id/key1' && return 0
+      cat /data/local/tmp/ui.xml" | grep -qE 'id/key1"|id/pin_pad_grid"' && return 0
     sh_ input swipe 540 1700 540 500 200; sleep 2
   done
   fail "no PIN pad"; return 1
