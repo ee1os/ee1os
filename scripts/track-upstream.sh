@@ -406,6 +406,15 @@ for e in "${FORKS[@]}"; do
     git checkout -q envs-17 || fail "no envs-17 branch in $p."
     git reset -q --hard "$(cat "$STATE/pre/$name")"   # in case sync moved it
     git fetch -q "$UPSTREAM/$name" "refs/tags/$tag:refs/tags/$tag" || fail "fetching $tag for $p failed."
+    # a branch ported by hand onto the tag (ported/<tag>, doc 08) replaces the rebase; its
+    # changed commits are held for approval like any other (3a)
+    if git rev-parse -q --verify "refs/heads/ported/$tag" > /dev/null; then
+        git merge-base --is-ancestor "refs/tags/$tag^{commit}" "ported/$tag" \
+            || fail "ported/$tag in $p doesn't sit on $tag."
+        git reset -q --hard "ported/$tag"
+        log "$p: took the branch ported by hand, ported/$tag ($(git rev-list --count "refs/tags/$tag"..HEAD) commits)"
+        continue
+    fi
     if ! git rebase -q --onto "refs/tags/$tag^{commit}" "$(cat "$STATE/base/$name")" envs-17 >> "$LOG" 2>&1; then
         # a conflict resolved once by hand is replayed by git rerere (rerere.enabled and
         # rerere.autoUpdate in the fork's .git/config); the changed commit then waits for

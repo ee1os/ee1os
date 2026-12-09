@@ -75,6 +75,10 @@ and to this repo.
   of `envs-17` onto the tag by hand, resolve, `git rebase --continue`; git records the
   resolution, and the next tracker run replays it and holds the changed commit for approval
   (first used for `build/make` `base_product.mk` on `2026120600`, 2026-12-09).
+  When upstream changed what our commits build on and they have to be rewritten, port them by
+  hand onto the tag in a local branch `ported/<tag>` of the fork; the tracker then takes that
+  branch instead of rebasing, and its changed commits are held for approval like any other
+  (first used for `frameworks/base` and `Settings` on `2026120600`, QPR2's new lock screen).
 - **Watching upstream between releases:** `scripts/upstream-watch.py preview` (nightly) compares
   our release tag (or the release held for approval, which `envs-17` already carries) with
   upstream branch `17` and flags what needs a decision before the next
