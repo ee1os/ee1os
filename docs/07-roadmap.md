@@ -497,8 +497,9 @@ the sync to `2026120600`, nothing tested on a phone):
   asset), then point the Updater there. That is a new Updater fork commit, so it needs approval.
   Integrity doesn't depend on TLS: packages are checked against our releasekey.
 - **Trust in upstream:** from `2026120600` GrapheneOS signs tags with ECDSA P-521 instead of
-  Ed25519; the new `allowed_signers` is signed by the old key. Still classical; nothing to do
-  but add the key to `scripts/grapheneos-allowed-signers` after checking that signature.
+  Ed25519; the new `allowed_signers` is signed by the old key. Still classical; we follow their
+  choice. Added 2026-12-09 after checking that signature (`ssh-keygen -Y verify`, namespace
+  `allowed signers`); tag `2026120600` verifies with it.
 - **AVB:** reported elsewhere that Pixel 10 bootloaders take an ML-DSA `avb_custom_key` but
   don't verify with it; husky unknown. Unchanged: wait, and test only on a spare device.
 - **Site:** `ee1os.com` already negotiates `X25519MLKEM768` (Cloudflare). The guides now say per
