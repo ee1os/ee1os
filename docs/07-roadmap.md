@@ -367,7 +367,7 @@ in doc 08.
 | B10 | PIN scrambling vs alternates (doc 04 Q4) | layout only, credential unchanged, no effect |
 | B11 | Release provenance: `publish-release.sh` names the checkout's current SHAs, not what the signed build was made from | opened 2026-10-15: record the manifest, fork SHAs and upstream tag next to the artifacts at build time and publish that record. Partly done 2026-11-01: a user build writes `report.json` at build time (`scripts/release.sh`, doc 08 *Fork report*) and `publish-release.sh` tags those commits `ee1os-<bn>` in each fork. Done 2026-11-10: a user build's release notes take the upstream tag, manifest and fork SHAs from `report.json` instead of reading them from the checkout at publish time; a userdebug build's come from `releases/<bn>/provenance-<model>`, which `release.sh` writes after the post-build tree check. Builds older than that fall back to the checkout, with a warning |
 | B12 | `state/base` and `upstream-watch` reports are on `flash/scratch` (not backed up) | done 2026-11-10 for the tracker's state: after each push `track-upstream.sh` copies `state/upstream-tag` and `state/base/*` to `~/work/ee1os/state-backup/` (flash/home); how to reseed is in the comment above `backup_state` in the script. The `upstream-watch` reports are still on scratch only |
-| B13 | Post-quantum migration (ML-KEM key exchange, ML-DSA signatures) | opened 2026-11-25, waiting; details under *Design notes* → *Post-quantum migration* |
+| B13 | Post-quantum migration (ML-KEM key exchange, ML-DSA signatures) | opened 2026-11-25; doc 00 decision 2026-12-09 (PQ wherever it applies, said on the site where not); details under *Design notes* → *Post-quantum migration* |
 | B14 | Mobile-data SIM of its own for the protected space | opened 2026-11-25, an idea, not scheduled; details under *Design notes* → *SIM for the protected space* |
 | B15 | Motorola Signature 27 (`wukong`) | opened 2026-12-08, waiting for GrapheneOS (support expected 2027, after a Motorola firmware update; doc 00 decision 2026-12-08: test builds from their first alpha/beta). Facts: SM8975 (Snapdragon 8 Elite Extreme Gen 6), retail build `A172CW.36-19-4`, GKI 6.18; Motorola hasn't published its kernel or device source (MotorolaMobilityLLC/kernel-msm issue 907); OEM unlocking appears 7 days after the phone is first online, no unlock code; unlock and lock use Motorola's own `fastboot oem custom_os_*` commands, which GrapheneOS says will change; whether our own AVB key can be enrolled is not known. To do before their first release: (1) read-only checks on the phone: `fastboot getvar all`, `fastboot oem help`, whether an `avb_custom_key` partition exists, i.e. whether a lock with our own key is possible (the fact that decides *Hard requirements* for it; result into doc 06); (2) scripts take `TREE`, `STATE`, `DEVICE` and a tag channel (`alpha|beta|stable`) as variables, today's values as defaults (`track-upstream.sh:34` and its husky-only tag detection, `release.sh:21-25`, `release-models.sh:27`, `pack-flash.sh`, `generate-keys.sh`, `set-fingerprint.sh`); (3) a second tree `wukong-17` on scratch, never `keys/wukong` in the main tree: `release-models.sh:27` and `track-upstream.sh:91` treat every folder in `keys/` as a model to build and sign; needs ~250-350G (scratch had ~118G free on 2026-12-08; owner, 2026-12-08: an extra drive in n5 for it, the quota stays; `repo init --reference` to the main tree still saves ~100G); its own keys, not a copy of husky's; (4) `publish-release.sh` refuses wukong for the stable channel, and wukong never feeds `fork_report.py` or the site; (5) `upstream-watch.py` flags new `device_motorola_*` projects in GrapheneOS's manifest; watch kernel-msm issue 907. GrapheneOS's `script/generate-release.sh` knows Pixel codenames only; theirs will change with wukong support. On the phone, once ours runs: Weaver slot budget and that a wrong guess counts on A's and B's slots together (doc 00 threat model); duress wipe (secret deletion, eSIM reset); B switch and screen off back to A; reboot PIN; install page for Motorola's unlock and relock steps. Our own wukong port before GrapheneOS's (looked at 2026-12-08): not as a product. No device or kernel source; the needed firmware isn't shipped; a full port is 3-6+ months and thrown away when theirs lands. A generic system image (`aosp_arm64`, still in the tree) on Motorola's stock vendor and boot would run our framework changes but needs an unlocked bootloader and loses the hardened kernel, MTE, vendor-side sepolicy and firmware updates; Weaver depends on Motorola's vendor image. Allowed only as a lab test of at most two weeks: unlocked, no real data, never published |
 
@@ -481,6 +481,29 @@ Plan:
   device.
 - TLS groups: first see what the phone offers. A patch means a new fork (boringssl or Conscrypt)
   and may break servers; wait for upstream unless there is a reason.
+
+Update 2026-12-09 (doc 00 decision of the same day; read in release notes and the tree during
+the sync to `2026120600`, nothing tested on a phone):
+
+- **TLS from apps:** GrapheneOS `2026120400` enables post-quantum key exchange for apps by
+  default (its release notes). Comes with taking `2026120600`. Then check on the phone that the
+  Updater offers `X25519MLKEM768`.
+- **Update channel:** the Updater's URL is `https://github.com/ee1os/releases/releases/download/updates/`
+  (packages/apps/Updater `res/values/config.xml:3`). Tested 2026-12-09 with a client offering only
+  `X25519MLKEM768`: `github.com` and `api.github.com` refuse it; the download hosts
+  `release-assets.githubusercontent.com` and `objects.githubusercontent.com`, and `ee1os.com`
+  (Cloudflare), accept it. So the metadata request (which build a phone has and asks for) is
+  classical today. Option: serve that path from `ee1os.com` (the Worker redirects to the GitHub
+  asset), then point the Updater there. That is a new Updater fork commit, so it needs approval.
+  Integrity doesn't depend on TLS: packages are checked against our releasekey.
+- **Trust in upstream:** from `2026120600` GrapheneOS signs tags with ECDSA P-521 instead of
+  Ed25519; the new `allowed_signers` is signed by the old key. Still classical; nothing to do
+  but add the key to `scripts/grapheneos-allowed-signers` after checking that signature.
+- **AVB:** reported elsewhere that Pixel 10 bootloaders take an ML-DSA `avb_custom_key` but
+  don't verify with it; husky unknown. Unchanged: wait, and test only on a spare device.
+- **Site:** `ee1os.com` already negotiates `X25519MLKEM768` (Cloudflare). The guides now say per
+  app whether it is quantum-safe (`site/guides/apps.json`, field `quantum`); recheck those
+  lines with each app-list review.
 
 ### SIM for the protected space (B14, 2026-11-25; idea, not scheduled)
 

@@ -226,3 +226,10 @@ doc 04 only):
   bootloader) and stays a test build. From GrapheneOS's first stable wukong
   release on, wukong follows stable tags like the other models. Site status since 2026-12-08:
   "Coming 2027".
+- 2026-12-09 — **Post-quantum wherever it applies** (owner decision). Every place the project
+  picks crypto (key exchange, signatures, the update channel, the site) moves to post-quantum
+  or hybrid as soon as the platform and the hardware allow it; doc 07 B13 tracks each part.
+  Until then the site says plainly what is still pre-quantum: our signing keys (install page,
+  *About our keys*) and every app and wallet we recommend (guides: a *Quantum-safe* line per
+  app). Reason: data and traffic recorded now can be read once quantum computers break today's
+  public-key crypto, and readers choosing apps for privacy should know which ones that affects.
