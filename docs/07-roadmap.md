@@ -599,6 +599,50 @@ Open: how long a switch takes on husky and stallion; whether the models' overlay
 `config_voice_data_sms_auto_fallback` (default false, `F/core/res/res/values/config.xml:6845`),
 which makes the platform go back to `user_preferred_data_sub`; what a call does to the data SIM.
 
+### Lock screen dispatch on the scene container (QPR2 port, 2026-12-09; plan)
+
+GrapheneOS `2026120600` is the first stable release on Android 17 QPR2. Its release config
+(`cur` -> `aosp_current` -> `cp4a`, was `cp2a`) inherits `cp3a`, which sets
+`com.android.systemui.scene_container` ENABLED and READ_ONLY
+(build/release `aconfig/cp3a/com.android.systemui/scene_container_flag_values.textproto`).
+`SceneContainerFlag.isEnabled` is that flag alone. So the legacy bouncer
+(`KeyguardAbsKeyInputViewController`, `KeyguardSecurityContainerController`), where Stage 4 and
+the protected-space keyguard commits live, no longer runs. Turning the flag off isn't an option:
+it is READ_ONLY, `transition_to_bouncer_while_switching_users` is also on, and GrapheneOS's
+biometric second factor PIN is a scene-container auth method. Decision: rebuild those five
+SystemUI commits on the scene container. The services side ports as before (frameworks/base
+branch `port-2026120600-wip`, notes in `port-2026120600-notes.md` next to the tree).
+
+Plan (read at tag `2026120600`; all paths under packages/SystemUI/src/com/android/systemui):
+
+- **Check:** `authentication/domain/interactor/AuthenticationInteractor.kt:253` `authenticate()`.
+  On user 0 with a protected user and a PIN, call `dispatchCredential` instead of
+  `repository.checkCredential`. Duress and reboot stay inside that binder call. Before it,
+  `shouldSkipAuthenticationAttempt` (`:376`) returns on user 0's lockout alone (`:383`), which
+  would block B and duress: on the dispatch path, skip only while every target is locked out.
+- **No success for user 0 on a B match:** don't `notifyOnAuthResultListeners(true)` or report
+  SUCCEEDED; `DeviceUnlockedInteractor` turns that into a process-wide `BouncerInput` unlock
+  (`deviceentry/domain/interactor/DeviceUnlockedInteractor.kt:255`), which would drop user 0's
+  keyguard before the switch.
+- **Switch, then finish B's lock screen:** store B's user id (single use), `switchUser`. With
+  `transition_to_bouncer_while_switching_users` the mediator shows B's bouncer and waits for it
+  (`keyguard/KeyguardViewMediator.java:726`, `:740`); unlocking first would stall that wait. After
+  the switch, if the selected user is the stored id and `StorageManager.isCeStorageUnlocked(id)`,
+  set the unlock status for B as a bouncer unlock; drop the mark on any other switch. Ignore trust
+  on this path (`DeviceUnlockedInteractor.kt:254`, `:349`): user 0's trust must not open B. If a
+  SIM PIN is needed, don't go straight to Gone.
+- **Lockout:** the stock countdown and the pad's input gate follow the selected user's lockout only
+  (`BouncerMessageViewModel`, `BouncerOverlayContentViewModel`). Keep the pad usable while any
+  target can still be tried, show our own countdown, and don't report a lockout for user 0 when
+  only B is throttled.
+- **Known gap to keep closed:** verification of B also unlocks B's CE storage in system_server
+  (`doVerifyCredentialInner`); a switch that is cancelled leaves B unlocked behind user 0, as on
+  the legacy path (`onCancelled` there still switched). Keep that rule: finish the switch.
+- A B match doesn't clear user 0's failures or satisfy user 0's second factor.
+
+Tests: the emulator gate's keyguard cases (B switch, screen off back to A, lockout of either user,
+duress and reboot PIN on user 0's pad) and T13 on the phone before any release.
+
 ## Review log
 
 Outside reviews, advisory only, no file writes.
