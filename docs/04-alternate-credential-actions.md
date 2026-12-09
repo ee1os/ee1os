@@ -930,6 +930,24 @@ SetupWizard2 `9738860`); decisions below.
   gets no flag until A's next PIN change; B's PIN equal to A's (B's storage can't be compared
   without a Weaver read). The reboot credential's automatic deletion (decision 2026-10-11)
   can't happen from a credential change with a protected space, so that notice stays unbuilt.
+- **2026-12-09, second factor = GrapheneOS's biometric second factor PIN (QPR2 port).**
+  GrapheneOS `2026120600` dropped `LockDomain`: the fingerprint second factor is no longer a
+  second LSKF protector but a Gatekeeper enrolment under a fake user, set with
+  `setBiometricSecondFactorPin` and checked with `checkBiometricSecondFactorPin`. Our alternates
+  follow it instead of keeping a domain of our own:
+  - `DuressPasswordHelper.onLockCredentialChanged(credential, secondFactor, userId)` takes a
+    boolean; `setBiometricSecondFactorPin` calls the changing/changed hooks and
+    `noteOwnerChange`, and a new second-factor PIN keeps the layout PIN length.
+  - Reboot-PIN enrolment checks the owner's second factor with
+    `LockSettingsService.verifyBiometricSecondFactorPinForEnrolment` (rate-limited like the lock
+    screen, completes no fingerprint match); a wrong entry there still goes to
+    `onVerifyCredentialResult`, as the old `checkCredential(Secondary)` did.
+  - A correct second factor at the lock screen counts as the user's own credential: a reboot
+    credential still being checked is dropped.
+  - Second factors set under the old scheme are the same Gatekeeper records and keep working.
+  Settings' reboot screen asks for the second factor when `isBiometricSecondFactorEnabled`.
+  Port notes: `port-2026120600-notes.md` next to the tree. Lock screen side: doc 07 *Lock
+  screen dispatch on the scene container*.
 
 ## Open questions
 
