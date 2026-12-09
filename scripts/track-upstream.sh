@@ -410,14 +410,18 @@ for e in "${FORKS[@]}"; do
         # a conflict resolved once by hand is replayed by git rerere (rerere.enabled and
         # rerere.autoUpdate in the fork's .git/config); the changed commit then waits for
         # approval like any other (3a). Anything rerere doesn't cover still needs a hand.
-        done_=0
-        for _ in 1 2 3 4 5 6 7 8 9 10; do
-            [ -d "$(git rev-parse --git-path rebase-merge)" ] || { done_=1; break; }
-            [ -z "$(git diff --name-only --diff-filter=U)" ] && [ -z "$(git rerere remaining)" ] || break
+        # it stops at the first conflict rerere leaves open, or when --continue makes no progress
+        rebasing() { [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; }
+        step() { cat "$(git rev-parse --git-path rebase-merge)/msgnum" "$(git rev-parse --git-path rebase-apply)/next" 2>/dev/null; }
+        while rebasing && [ -z "$(git diff --name-only --diff-filter=U)" ] && [ -z "$(git rerere remaining)" ]; do
             log "$p: conflict resolved from the recorded resolution (git rerere)"
-            GIT_EDITOR=true git rebase --continue >> "$LOG" 2>&1 && { done_=1; break; }
+            before=$(step)
+            GIT_EDITOR=true git rebase --continue >> "$LOG" 2>&1 && break
+            [ "$(step)" != "$before" ] || break
         done
-        if [ "$done_" != 1 ]; then
+        # done only if no rebase is left and envs-17 really sits on the tag
+        if rebasing || [ "$(git symbolic-ref -q --short HEAD)" != envs-17 ] \
+                || ! git merge-base --is-ancestor "refs/tags/$tag^{commit}" envs-17; then
             files=$(git diff --name-only --diff-filter=U | head -5 | tr '\n' ' ')
             fail "rebase onto $tag conflicts in $p: $files. Needs a hand."
         fi
