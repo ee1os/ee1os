@@ -70,6 +70,11 @@ and to this repo.
      `git push -f fork envs-17`; the script keeps the old base per repo in `state/base/`;
   3. rebuild, rerun the regression gate (below), update pinned SHAs in doc 01, re-verify
      line references (backlog B1).
+  A conflict the tracker stops on can instead be resolved once in the tree, without pushing:
+  with `rerere.enabled` and `rerere.autoUpdate` set in the fork's `.git/config`, rebase a copy
+  of `envs-17` onto the tag by hand, resolve, `git rebase --continue`; git records the
+  resolution, and the next tracker run replays it and holds the changed commit for approval
+  (first used for `build/make` `base_product.mk` on `2026120600`, 2026-12-09).
 - **Watching upstream between releases:** `scripts/upstream-watch.py preview` (nightly) compares
   our release tag (or the release held for approval, which `envs-17` already carries) with
   upstream branch `17` and flags what needs a decision before the next
