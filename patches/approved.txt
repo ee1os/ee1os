@@ -1,43 +1,17 @@
-platform_build e787795541bf96768de3f89e2042fe2682154457 0bbc26e44761 branding Leave out the GrapheneOS boot animation
-platform_frameworks_base 6acc82cd9b604ef3863f46f925a4cb573717a8a3 d05c9933532b boot-order AccountsDb: close the CE database on close()
 platform_frameworks_base 96e934f34551ede530d196b5b301e117b1186a09 660edb2a823d boot-order Backup: open user preferences without the CE check of user 0
-platform_frameworks_base 729cec3d391329a923e84c95ea26daa5929cdf3a 8b66d62aca8a reboot-credential Add reboot credential
-platform_frameworks_base 5e1de77a9b161a4f27d38ff895a97366642b66c0 e127f6444bfe reboot-credential Reboot credential: harden storage, lifecycle and dispatch
 platform_frameworks_base a461298f8302273274153856e0e044125557669c 8aefa079d543 tests Add alternate credential tests
 platform_frameworks_base 83878d22a198a602c4ce44861e7848b94cd41af7 ff0c5b15e217 boot-order Storage: start the storage service on the first unlocked user
-platform_frameworks_base 01d52d1e71f91d3e364513432421f37a6f9029b9 4a53134be834 reboot-credential Reboot credential: escrow, record and enrolment fixes
 platform_frameworks_base f2b7a0c5997d037e429035e4f3cf8836f9f6277e 2b7e1d879eea tests Add reboot escrow and alternate credential tests
 platform_frameworks_base 8e761dfe84ef47d45f33280d1dbe6cbafda3ee7e ba5fbf0dff73 boot-order Storage: resolve the storage service outside the session lock
-platform_frameworks_base ff31f9b539bccfe568db999e1c96508d15bb3b5b f1bf9b2c3b6f duress Let a chosen user manage the duress and reboot credentials
-platform_frameworks_base 18fc609805e00b8d5169842b046e727094aed9f9 edf3e93a180c protected-space Add lock screen PIN dispatch and protected space setup
-platform_frameworks_base 1ebaa381735dd4b96c8d8abd7fd0f1438ec0603c f88f7f5e5f0b protected-space Open the protected user from user 0's lock screen
-platform_frameworks_base 8f11531071b4cef1bd9880a7d89aa105b4441f83 c05d0abf98a5 protected-space Mark and polish the protected space
-platform_frameworks_base 62cb2647cc38b1f63845c728f850e52fb92f7790 e923d80f43a8 protected-space Keep the always-on display only when leaving the protected space
-platform_frameworks_base ab9b07f94c806f2e8f94d748a53720370bed0689 b3469385cc12 duress Make duress optional in protected space setup
 platform_frameworks_base 9ae192ef66c44d6ace388ccbe018ec4da295c930 ff84d38fac75 branding Show our logo only until the first setup is done
 platform_frameworks_base ba84fdc859c649a552d5a950df8411060936c210 ed0d4810c1e7 protected-space Allow calls from the protected space
 platform_frameworks_base d79748d0c0d60d41c28aacd0530bda886db7ea59 bf59cd9324d2 private-space Block Android's private space beside the protected space
-platform_frameworks_base b4e1a26541468f64ac83e589399d8446f397f585 264eeb3ac0dd pin-rules Keep one PIN length and PINs only with a protected space
 platform_frameworks_base 1dca742558aa25b0180b05a590a76e1068c9b9d4 f7c3cf4bce4c branding Wait for saved settings before picking the boot logo
-platform_frameworks_base 0574c4e0b11c219d9cf4d17cfd593ffec10e9dc2 e9a99ef40a42 look Show the bundled browser as Browser in the owner's space
-platform_frameworks_base 43a990e7d1eca72d62e70079dbcecf662ac77c27 09fc7c568cb9 tests Use six-digit PINs in the lock settings tests and cover the layout rules
 platform_frameworks_base 094ae9f9ed4715fa4884187aad7da805c7548094 c67ef2f28bf9 look Show the bundled browser as Browser in App info too
-platform_frameworks_base 74d2941ab40e1037fe43a559f3fdf01edf58b53b 70a9b4ba9899 private-space Hide the private space entry when the profile can't be added
-platform_frameworks_base ef6c9d8203e4d41934049ffe7e2689dc0b1838d6 3ab5346f7516 pin-rules Refuse PINs the two spaces would share and a reboot password
-platform_frameworks_base 3ffc101376c386319b1527321f787c0cc03b980e c36dc0f0c3d4 pin-rules Refuse a shared PIN while the other space is rate-limited, also on token resets
-platform_frameworks_base 6660e91ff7cb499afd3756746a9511222183ab23 f81f4472bdac pin-rules Keep duress and reboot PINs apart from both spaces' PINs
-platform_frameworks_base df300db164a013f91a92389f0ef9d5ee4e22fa1e 1d63ddd0d636 pin-rules Refuse a shared PIN check only while the other space must wait
-platform_frameworks_base bc2ef523b23b4f02afb3d614d3979fae9987a5d7 a8e810324aeb pin-rules Check shared PINs only for the protected user and refuse duress equal to it
-platform_frameworks_base 4e857b2b6b1ec73343d2e86f652c881ea11e3c0e dec5a73291a5 pin-rules Compare a new PIN with the others only after the old one matched
-platform_frameworks_base 11418f83c7cfd79eacb5c339f2cf755dac6b203c b94c8eece22d pin-rules Wipe the synthetic password when a shared PIN is refused
-platform_frameworks_base ef810823c03bfa08a9bac2240ab5de8b518417b4 fd70a88c85fa pin-rules Count an opened protector as a match when comparing PINs
 platform_frameworks_base 9430266cabd4566ee169fe097c95f3f9bd4b3d60 0d66996ef0bd branding Give the setup logo its own shine
 platform_frameworks_base 08b7003826e4ea11021c40278c45a6ec2bb81da8 f31cc7fb235e branding Label system notifications os.ivan.gg
 platform_frameworks_base a5878ffff96e7a049e48e0440384216a0924d5e7 e6f87613b80c private-space Refresh the private space entry after the protected space is set up
-platform_frameworks_base ac319f568764bd7be07adf71a3b58fd2fec50126 558830646454 pin-rules Show the lockout countdown on user 0's pad for either user
-platform_packages_apps_Settings 2526b660d88ceaa6d1a8663b2670b1be377621ef 24ab97a983d7 reboot-credential Add reboot PIN screens
 platform_packages_apps_Settings 5465d35ffafea07cae2fd7f7a2b5144a9e4e98e7 24623b06201b duress Show duress and reboot settings to the alternates authority only
-platform_packages_apps_Settings de0c830d5028418b5c99e902afd891ac2ed8aeaa fd900ef808c5 protected-space Add protected space setup and hide other users from user 0
 platform_packages_apps_Settings a63ba8c25ff98cf78e29e9754c80525ef36fbb1a 48f88c5fe3d7 protected-space Step through protected space setup and allow it later
 platform_packages_apps_Settings be2b0fec5e14924184af611bb3890e5f8e1c7957 1bd57545113d protected-space Forget later choices when going back in protected space setup
 platform_packages_apps_Settings a66a7ea62faa80edf3e5cd91f2eafa11c6266612 7c32d3eeaa37 protected-space Reuse the owner's PIN from first setup and make duress optional
@@ -45,12 +19,10 @@ platform_packages_apps_Settings 1ecfb9832cbee18c245a673ea74d1332e383d521 254c7ed
 platform_packages_apps_Settings 67dc1afb82230f9e070d75afb01422100971b679 252afa073fc7 protected-space Harden the protected space setup steps
 platform_packages_apps_Settings 171ed45c3e14bec13a6bd99d98b0149a5756ced8 f4e2c16eb9e2 pin-rules Ask for one PIN length and offer only PIN with a protected space
 platform_packages_apps_Settings cfd55d29bff1052b9ef69dc881b3553c71473aa7 d1a835986d4b pin-rules Offer only PIN in the owner's screen lock chooser too
-platform_packages_apps_Settings 46ead911e39e772d142bb4288aab8a4d67d493a0 77f0c3038e13 pin-rules Say how many digits a PIN needs with a protected space
 platform_packages_apps_Settings 5868deb1874f41a45d98ac341ba810870b7ae10f ab000a5b7164 pin-rules Show reboot and duress PIN errors and drop the reboot password type
 platform_packages_apps_Settings f15d09a972d08019a7a3e21cfa86e65e4de962a5 e73c1d6bf861 pin-rules Say when a new PIN is already used on this phone
 platform_packages_apps_Settings 35dd10cc39127d451f6deb3a5967c01377ed1d19 2f7511b311eb pin-rules Say when a PIN can't be checked yet
 platform_packages_apps_Settings 52bc4da1589d52c14055711459dae98cf5d1cc87 ca4bc683a248 pin-rules Say when a duress or reboot PIN equals another space's PIN
-platform_packages_apps_Settings 04c8c76d980ef046f9774ae9c73545bc3e1bb1eb f355d61ebdee private-space Hide the private space entry, word the reboot PIN screens as PIN only
 platform_packages_apps_Settings faae4203ed130329faa77da3470ab50b59ca06d9 12051b4f6888 branding Name os.ivan.gg in the duress text and the reboot PIN as a PIN
 platform_packages_apps_SetupWizard2 998377d8fdc313358863efa993fe72002937b1e6 a44f589d190b protected-space Offer the protected space after the screen lock step
 platform_packages_apps_SetupWizard2 7cac0a683dbacd1c075b76ec264e81e9f31d3818 0fb1e9633b03 branding Show ivan.gg on the welcome and finish screens
@@ -71,18 +43,45 @@ platform_frameworks_base 243c017fce6b3c95079ba54e5b86fa51214c0bc6 9ac116e47028 l
 platform_packages_apps_SetupWizard2 de3f3fe34be07368f1ca313969010462c2ce9243 ab2a850eabf8 look Use Mars as the protected space wallpaper
 platform_build e99fdb9997f3e42222928709340a169fd64cab0c 063fa72e3c95 look Add the wallpaper collections
 platform_frameworks_base 73ebfe5e86c31a524379816b10676eb6efc5afce 029b07c078da tests Keep the expected bytes in KeySyncTaskTest from being zeroized
-platform_frameworks_base fc02fbab6a27fa153937115636bcb17ae56b6276 dada21db9820 protected-space Storage: move USB sticks with the current user
 platform_packages_apps_Settings f709132f72ddee51f17239711c18e8eb25d35825 3d86d7ab0c29 pin-rules Turn on auto-confirm with a protected space
 platform_packages_apps_Settings 8617925b892816e81be806ad47e55134e7108a07 b5cdcbf9cceb pin-rules Say on the first PIN screen that its length stays
 platform_frameworks_base a6af619c0634eebf07784f22ee00750d169ef49b 98b0f3d62849 protected-space Storage: move a USB stick that finished mounting for the last user
 platform_frameworks_base 104686218bc31bf195cbe93ab6bb26fb05a91a09 ed610124dbc5 protected-space Make the protected user an admin
 platform_packages_apps_Settings a1ab07353ea3701be6783a45fa0cf8fd5fdf105e 5988b28c27c6 protected-space Hide Uninstall for all users in the main space
-platform_packages_apps_Settings 6a133bc40a4b373f3f67eaeb09fdaad4381f76a3 156ba78d8d94 protected-space Keep other users' apps out of the main space's app list
-platform_frameworks_base d33cdc6c51fc065182356a3eed092913c2de4c78 270c1cb4d671 protected-space SettingsLib: keep other users' apps out of the main space's lists
-platform_frameworks_base 2a911558cd314cf058b79f5e142dab64cc415928 abe683e6f69e pin-rules Tell the protected space when the main PIN shadows an alternate
 platform_packages_apps_Settings 9ffc7f3ef11bf11d9a37d4b61c99240833ead0bb 09848508078b pin-rules Warn when the main space's PIN stops a duress or reboot PIN
-platform_frameworks_base 9e773da33931529f47870281232a6c365c6d960d f4cb186780db protected-space Stop other users when left, free user 0 when the protected user goes
 platform_packages_apps_Settings 24cf85157af262a8ade99fa2d87a936a2cfaec2e 607be4b5b37b protected-space Hide Users in the protected space, add Delete protected space
-platform_packages_apps_Settings 2ed24075a70c9e0406ffb6bafbbf849b45460653 a1686106155f protected-space Keep the Users screens of the preferences API hidden too
 platform_frameworks_base 451d9a9238969f2d312d8e37b43c802489342959 caf13907cdb4 protected-space Say what the protected user's admin flag is for
-platform_frameworks_base bd7595ce626095e23aabe3e1c028bfbdaf84966c 84faa13c5b8c protected-space Test the keyguard's mark for a user verified on the main lock screen
+platform_build d579fc18cba2284cdafdad755347170202366883 a89a00824db8 branding Leave out the GrapheneOS boot animation
+platform_frameworks_base 30ab89ed9db07f15b2044d5f1f716ac7bc4551db ad910d1d24d1 duress Let a chosen user manage the duress and reboot credentials
+platform_frameworks_base fb678334a136a9f93a5d3764f5f43a0b84dabf91 23ba13a2fe7d duress Make duress optional in protected space setup
+platform_frameworks_base 6f4006d0c072f934f84799208ef1559cde06d8c3 0007d9afce4c look Show the bundled browser as Browser in the owner's space
+platform_frameworks_base 97ba4196c80122b922e05ae527a0a88a126a4222 dedd664789f8 pin-rules Keep one PIN length and PINs only with a protected space
+platform_frameworks_base ef0b72447a67f21ef0cc327cd07c533d87941999 f3101051ff78 pin-rules Refuse PINs the two spaces would share and a reboot password
+platform_frameworks_base ba92aca71cbcc4ca92afbe43cdd990f550ba052f 19ebd8cfa1f2 pin-rules Refuse a shared PIN while the other space is rate-limited, also on token resets
+platform_frameworks_base 5312db67fd05ea0d13716e4b3ff4866973f1b469 74d0b3f9fcf7 pin-rules Keep duress and reboot PINs apart from both spaces' PINs
+platform_frameworks_base 0450c1bb49388e810747cb98bfd67e6f45c4a7db a1857b094b44 pin-rules Refuse a shared PIN check only while the other space must wait
+platform_frameworks_base 20afe982ca196b9e4daa5293ec4ed8ac95310e5e aa983d1ea816 pin-rules Check shared PINs only for the protected user and refuse duress equal to it
+platform_frameworks_base 1afbabe3d0cfc30b7248df7bf773626219c0e218 cc494071cf4d pin-rules Compare a new PIN with the others only after the old one matched
+platform_frameworks_base ff3a2fd862077cec38097d30e4bf0fff2da9efab 959a16b55a8a pin-rules Wipe the synthetic password when a shared PIN is refused
+platform_frameworks_base e4e9ad85de322ce1038f5a38e6c7512faaadccc4 f19ece7ea020 pin-rules Count an opened protector as a match when comparing PINs
+platform_frameworks_base d578c87bc75ac5c06bc239a5077e20ef0c7d0435 3f817405ce27 pin-rules Show the lockout countdown on user 0's pad for either user
+platform_frameworks_base 341122cd41b3dfb34221aba11df87b6eb98fb1bc 1f1353c955e8 pin-rules Tell the protected space when the main PIN shadows an alternate
+platform_packages_apps_Settings 0c4ee5605654142f1fa118cb73e15d67d9929dd7 40dc884b8cc0 pin-rules Say how many digits a PIN needs with a protected space
+platform_packages_apps_Settings 3021943f0113194972755a53367eea60ff108e2c a9e9e2b9dde4 private-space Hide the private space entry, word the reboot PIN screens as PIN only
+platform_frameworks_base 303255a47141d064f964edd7943cca0b10b4a8af 6ec79e8e2982 protected-space Add lock screen PIN dispatch and protected space setup
+platform_frameworks_base 7ede1a195dbd66bbe21e715b841e428cf6b91407 63adcc772ace protected-space Open the protected user from user 0's lock screen
+platform_frameworks_base b517333f4e064df4fd4d11ff6faf87ff716b6b2e 36af24d9d3b2 protected-space Mark and polish the protected space
+platform_frameworks_base 773e2ca2fb4794c1aebdbb968fea2411bec5c594 53ae718dc643 protected-space Keep the always-on display only when leaving the protected space
+platform_frameworks_base e146eccc5af9d3cd31fe567cb3d7f612aa2740c9 31b9a39781bc protected-space Storage: move USB sticks with the current user
+platform_frameworks_base cbe58f5257aec804192361b94130124aff74fe14 680928f80994 protected-space SettingsLib: keep other users' apps out of the main space's lists
+platform_frameworks_base 8360bd404c0c1fe531eb44f8111691c78bf2891e b69a3871e3d9 protected-space Stop other users when left, free user 0 when the protected user goes
+platform_packages_apps_Settings 9d3f3366f9c3109a9d075aa26411d865e344efbe 9374ea10a35a protected-space Add protected space setup and hide other users from user 0
+platform_packages_apps_Settings ebe4129e6de4e30caeb1cb42b24d7bfe8eddcfbd 77ffdd80e194 protected-space Keep other users' apps out of the main space's app list
+platform_packages_apps_Settings d64d0f837cc6ed6227ece06d17578e6a4ff6567b b95d27bde594 protected-space Keep the Users screens of the preferences API hidden too
+platform_frameworks_base 905ddc4ff0505282eae98d338149cf5610905259 1ce13745f917 reboot-credential Add reboot credential
+platform_frameworks_base f81967908760080251bd73c3f809e3925c1169fa 68291b93aa94 reboot-credential Reboot credential: harden storage, lifecycle and dispatch
+platform_frameworks_base c4c4c0722ec4761eb1447bdd4e35fec5ecbaf522 36afd663b329 reboot-credential Reboot credential: escrow, record and enrolment fixes
+platform_packages_apps_Settings b988f33025b1e625da92f6382dd1df11cc58547d 9f8335e6b496 reboot-credential Add reboot PIN screens
+platform_frameworks_base ee0c785825a3932825089981725229542f7132ca e3c9f8e2eb71 tests Use six-digit PINs in the lock settings tests and cover the layout rules
+platform_frameworks_base 1f68351fcb044194f757e3ad63b35b8d95b9a3ec 77b5fbb4d729 tests Test the dispatch on user 0's lock screen
+platform_frameworks_base 3e40e21ce336b1a5fc0d04c26743e91358b28305 157415da75cb tests Move the alternate credential tests to the second factor PIN
