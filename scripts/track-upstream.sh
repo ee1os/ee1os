@@ -207,7 +207,9 @@ $(echo "$vout" | grep '^FAIL' | head -15)"
         trap 'sudo docker start ollama > /dev/null' EXIT
         sudo docker stop ollama > /dev/null && echo "$(date +%T) ollama stopped for adevtool $d" >> "$WS/mem.log"
         (cd "$WS" && ./guard.sh) &
-        NAME=grapheneos-build JOBS=12 HIGHMEM=2 MEM=44g MEMSWAP=68g "$ENVS/workspace/build-env/run.sh" exec \
+        # with zram nearly full, soong's analysis (~46g since QPR2) needs RAM in its place
+        vmem=44g; [ "$(awk '/SwapFree/{print int($2/1048576)}' /proc/meminfo)" -lt 12 ] && vmem=54g
+        NAME=grapheneos-build JOBS=12 HIGHMEM=2 MEM=$vmem MEMSWAP=68g "$ENVS/workspace/build-env/run.sh" exec \
             "$ENVS/scripts/vendor-module.sh $d" > "$WS/vendor-$d-$tag.log" 2>&1; vrc=$?
         wait
         if sudo docker start ollama > /dev/null; then
