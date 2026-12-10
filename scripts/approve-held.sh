@@ -28,6 +28,7 @@ tag=${1:-}
 [ "$list" = 0 ] || exec 3>&1 1>&2
 [ "$(cat "$STATE/held-tag" 2>/dev/null)" = "$tag" ] || { echo "$tag is not held"; exit 1; }
 [ ! -e "$STATE/held-bn" ] || { echo "$tag is already built"; exit 1; }
+[ ! -e "$STATE/held/ported" ] || { echo "$tag has forks ported by hand ($(cat "$STATE/held/ported")): approve by hand"; exit 1; }
 if [ "$list" = 0 ]; then
     [ -z "$(xgit -C "$ENVS" status --porcelain -- scripts patches workspace/build-env)" ] \
         || { echo "uncommitted changes in scripts/, patches/ or workspace/build-env/"; exit 1; }

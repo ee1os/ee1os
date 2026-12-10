@@ -69,18 +69,31 @@ pending() {   # pending push | pending drop <tag>
     done
 }
 # put every fork's envs-17 back where it was before this run's rebase
+# NOT_RESTORED lists the forks that couldn't be put back; state/pre is then kept
+NOT_RESTORED=""
 restore() {
+    NOT_RESTORED=""
     for e in "${FORKS[@]}"; do
         p=${e%%:*} name=${e##*:}
         [ -s "$STATE/pre/$name" ] || continue
         git -C "$TREE/$p" rebase --abort 2>/dev/null
-        git -C "$TREE/$p" checkout -q envs-17 2>/dev/null
-        git -C "$TREE/$p" reset -q --hard "$(cat "$STATE/pre/$name")" && log "$p back on $(cat "$STATE/pre/$name")"
+        if git -C "$TREE/$p" checkout -q -f envs-17 \
+                && git -C "$TREE/$p" reset -q --hard "$(cat "$STATE/pre/$name")" \
+                && [ "$(git -C "$TREE/$p" rev-parse envs-17)" = "$(cat "$STATE/pre/$name")" ]; then
+            log "$p back on $(cat "$STATE/pre/$name")"
+        else
+            NOT_RESTORED="$NOT_RESTORED $p"
+            log "$p could not be put back on $(cat "$STATE/pre/$name")"
+        fi
     done
-    rm -rf "$STATE/pre"
+    [ -n "$NOT_RESTORED" ] || rm -rf "$STATE/pre"
 }
 fail() {
-    if [ "$RESTORE" = 1 ]; then restore; notify "$* Forks put back as they were."; else notify "$*"; fi
+    if [ "$RESTORE" = 1 ]; then
+        restore
+        if [ -z "$NOT_RESTORED" ]; then notify "$* Forks put back as they were."
+        else notify "$* Not put back:$NOT_RESTORED (state/pre kept, see track-upstream.log)."; fi
+    else notify "$*"; fi
     exit 1
 }
 # the adevtool commit a vendor module was generated with (its adevtool-version-check.mk)
@@ -281,6 +294,10 @@ if [ -s "$STATE/held-tag" ]; then
     if [ "${SKIP:-}" = "$held" ]; then
         dry "would drop held $held and put the forks back"
         restore
+        [ -z "$NOT_RESTORED" ] || fail "dropping $held: not put back:$NOT_RESTORED; nothing else changed"
+        for e in "${FORKS[@]}"; do   # a dropped port isn't taken again
+            git -C "$TREE/${e%%:*}" branch -q -M "ported/$held" "dropped-ported/$held" 2>/dev/null
+        done
         pending drop "$held"
         echo "$held" > "$STATE/skipped-tag"
         rm -rf "$STATE/held-tag" "$STATE/held-bn" "$STATE/held"
@@ -400,6 +417,7 @@ broken=$("$WS/bin/repo" forall -j8 -c '[ -z "$(git ls-files --deleted | head -1)
 [ -z "$broken" ] || fail "sync to $tag left files missing in: $broken. Delete those projects (worktree and .repo/projects, .repo/project-objects) and sync them again."
 
 # 3. rebase each fork's envs-17 from its upstream base onto the tag
+PORTED=""   # forks that took a branch ported by hand
 for e in "${FORKS[@]}"; do
     p=${e%%:*} name=${e##*:}
     cd "$TREE/$p" || fail "missing $p."
@@ -412,6 +430,7 @@ for e in "${FORKS[@]}"; do
         git merge-base --is-ancestor "refs/tags/$tag^{commit}" "ported/$tag" \
             || fail "ported/$tag in $p doesn't sit on $tag."
         git reset -q --hard "ported/$tag"
+        PORTED="$PORTED $p"
         log "$p: took the branch ported by hand, ported/$tag ($(git rev-list --count "refs/tags/$tag"..HEAD) commits)"
         continue
     fi
@@ -443,10 +462,12 @@ done
 # unbuilt until the owner approves them; any other failure stops here.
 vout=$(TAG=$tag VENDOR=- "$ENVS/scripts/verify-tree.sh" 2>&1); vrc=$?
 log "verify-tree $tag (before the build): exit $vrc"
-if [ "$vrc" != 0 ]; then
+# A branch ported by hand always holds, even when its patch-ids are all approved: a patch-id
+# doesn't see where a hunk applies, and a port can move one.
+if [ "$vrc" != 0 ] || [ -n "$PORTED" ]; then
     fails=$(echo "$vout" | grep '^FAIL: ')
     other=$(echo "$fails" | grep -v ': commit not approved: \|: approved commit missing: ')
-    if [ -z "$fails" ] || [ -n "$other" ]; then
+    if { [ "$vrc" != 0 ] && [ -z "$fails" ]; } || [ -n "$other" ]; then
         fail "tree check after the rebase onto $tag failed, not built:
 $(echo "${other:-$vout}" | head -15)"
     fi
@@ -455,12 +476,15 @@ $(echo "${other:-$vout}" | head -15)"
         git -C "$TREE/${e%%:*}" rev-parse envs-17 > "$STATE/held/${e##*:}"
     done
     [ "$wrc" = 0 ] || touch "$STATE/held/strategic"
+    [ -z "$PORTED" ] || echo "$PORTED" > "$STATE/held/ported"
     RESTORE=0
     pending push
     # the Approve button only when every commit takes the place of an approved one
     # (approve-held.sh); otherwise by hand, and the button is only Drop
     buttons=("skip=Drop")
-    if can=$("$ENVS/scripts/approve-held.sh" --list "$tag" 2>> "$LOG") && [ -n "$can" ]; then
+    if [ -n "$PORTED" ]; then
+        how="There is no Approve button: ported by hand in$PORTED. Read the whole diff against the tag, not only the commits."
+    elif can=$("$ENVS/scripts/approve-held.sh" --list "$tag" 2>> "$LOG") && [ -n "$can" ]; then
         buttons=("approve=Approve and build" "skip=Drop")
         how="The Approve button approves these as the commits they replace, then builds and pushes:
 $(echo "$can" | head -8)$([ "$(echo "$can" | wc -l)" -le 8 ] || echo "
@@ -469,7 +493,7 @@ and $(($(echo "$can" | wc -l) - 8)) more")"
         how="There is no Approve button: not every one of them is the rebased form of an approved commit."
     fi
     ask "GrapheneOS $tag: after the rebase some fork commits need approval; not built, not pushed.
-$(echo "$fails" | sed 's/^FAIL: //' | head -8)$([ "$(echo "$fails" | wc -l)" -le 8 ] || echo "
+$(echo "${fails:-all patch-ids are approved, but the port needs your OK}" | sed 's/^FAIL: //' | head -8)$([ "$(echo "$fails" | wc -l)" -le 8 ] || echo "
 and $(($(echo "$fails" | wc -l) - 8)) more")
 To read them: the pending/$tag branch of each fork, $ORG/<repo>/commits/pending/$tag
 $how

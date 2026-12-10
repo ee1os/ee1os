@@ -77,7 +77,9 @@ and to this repo.
   (first used for `build/make` `base_product.mk` on `2026120600`, 2026-12-09).
   When upstream changed what our commits build on and they have to be rewritten, port them by
   hand onto the tag in a local branch `ported/<tag>` of the fork; the tracker then takes that
-  branch instead of rebasing, and its changed commits are held for approval like any other
+  branch instead of rebasing and always holds the release, approved by hand only (no Approve
+  button: a patch-id doesn't show where a hunk applies, so read the whole diff against the tag).
+  Drop renames the branch to `dropped-ported/<tag>`, so a later run of that tag rebases again
   (first used for `frameworks/base` and `Settings` on `2026120600`, QPR2's new lock screen).
 - **Watching upstream between releases:** `scripts/upstream-watch.py preview` (nightly) compares
   our release tag (or the release held for approval, which `envs-17` already carries) with
