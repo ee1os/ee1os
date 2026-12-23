@@ -1,5 +1,5 @@
 From 066afecc1835ad37f273672942b86245b181b2fe Mon Sep 17 00:00:00 2001
-From: Ivan Faeton Danishevskyi <faeton@gmail.com>
+From: Ivan Faeton Danishevskyi <ee@ee1os.com>
 Date: Sun, 11 Oct 2026 10:38:50 +0100
 Subject: [PATCH] Storage: start the storage service on the first unlocked user
 

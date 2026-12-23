@@ -1,5 +1,5 @@
 From b7598b08fee7164ad5f95f90a54c00c66c407e40 Mon Sep 17 00:00:00 2001
-From: Ivan Faeton Danishevskyi <faeton@gmail.com>
+From: Ivan Faeton Danishevskyi <ee@ee1os.com>
 Date: Sun, 11 Oct 2026 12:21:07 +0100
 Subject: [PATCH] Storage: resolve the storage service outside the session lock
 

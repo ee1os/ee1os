@@ -1,5 +1,5 @@
 From ce54caed10fd50bbb913fff83e5787b8454d481c Mon Sep 17 00:00:00 2001
-From: Ivan Faeton Danishevskyi <faeton@gmail.com>
+From: Ivan Faeton Danishevskyi <ee@ee1os.com>
 Date: Sat, 10 Oct 2026 22:28:39 +0100
 Subject: [PATCH] AccountsDb: close the CE database on close()
 

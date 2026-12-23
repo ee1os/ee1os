@@ -1,5 +1,5 @@
 From d34c6e7134351518365d74eadef1eb5ebf1710e1 Mon Sep 17 00:00:00 2001
-From: Ivan Faeton Danishevskyi <faeton@gmail.com>
+From: Ivan Faeton Danishevskyi <ee@ee1os.com>
 Date: Sat, 10 Oct 2026 23:26:56 +0100
 Subject: [PATCH] Backup: open user preferences without the CE check of user 0
 
